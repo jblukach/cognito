@@ -180,6 +180,13 @@ create an inbox. **Confirm both SNS subscription emails**, one per Region, and
 test both feedback paths before production; CloudFormation does not wait for
 subscription confirmation.
 
+Both regional SES configuration sets enable Auto Validation with the
+SES-managed threshold. SES suppresses sends to addresses that fail validation;
+this can prevent delivery of sign-in and recovery emails. Suppressed sends
+still count toward the sending quota and incur the outgoing message fee plus
+the Auto Validation fee. SES reports them as bounce events with the
+`EmailValidationSuppressed` subtype.
+
 ### 2. Deploy Cognito
 
 Ensure `4n6ir.com` has a publicly resolvable A record for the Cognito custom

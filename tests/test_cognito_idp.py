@@ -705,6 +705,19 @@ class SesDomainTest(unittest.TestCase):
         )
         for stack in (domain, replica):
             resources = Template.from_stack(stack).to_json()["Resources"]
+            self.assertEqual(
+                resources["SesConfigurationSet"]["Properties"]["SuppressionOptions"],
+                {
+                    "ValidationOptions": {
+                        "ConditionThreshold": {
+                            "ConditionThresholdEnabled": "ENABLED",
+                            "OverallConfidenceThreshold": {
+                                "ConfidenceVerdictThreshold": "MANAGED",
+                            },
+                        },
+                    },
+                },
+            )
             identity = resources["UserPoolSesIdentity"]
             self.assertEqual(
                 identity["Properties"]["ConfigurationSetAttributes"]["ConfigurationSetName"],

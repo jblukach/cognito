@@ -16,7 +16,20 @@ EMAIL_REPLY_TO_ADDRESS = "hello@4n6ir.com"
 
 
 def _create_ses_identity(scope: Stack) -> tuple[_ses.CfnEmailIdentity, str]:
-    configuration_set = _ses.CfnConfigurationSet(scope, "SesConfigurationSet")
+    configuration_set = _ses.CfnConfigurationSet(
+        scope,
+        "SesConfigurationSet",
+        suppression_options=_ses.CfnConfigurationSet.SuppressionOptionsProperty(
+            validation_options=_ses.CfnConfigurationSet.ValidationOptionsProperty(
+                condition_threshold=_ses.CfnConfigurationSet.ConditionThresholdProperty(
+                    condition_threshold_enabled="ENABLED",
+                    overall_confidence_threshold=_ses.CfnConfigurationSet.OverallConfidenceThresholdProperty(
+                        confidence_verdict_threshold="MANAGED"
+                    ),
+                ),
+            ),
+        ),
+    )
     topic = _sns.Topic(scope, "SesFeedbackTopic")
     topic.add_subscription(_sns_subscriptions.EmailSubscription(EMAIL_REPLY_TO_ADDRESS))
     topic.add_to_resource_policy(
