@@ -27,7 +27,10 @@ jobs:
           role-to-assume: ${{ secrets.ROLE }}
           aws-region: us-east-1
       - run: npm install -g aws-cdk
-      - run: PYENV_VERSION="${PYTHON_313_VERSION:?}" python -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
+      - run: |
+          PYENV_VERSION="${PYTHON_313_VERSION:?}" python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
       - run: .venv/bin/python -m unittest discover -s tests
       - name: Deploy primary and replica registration
         run: >-
